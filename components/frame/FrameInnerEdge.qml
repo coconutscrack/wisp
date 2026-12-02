@@ -38,7 +38,7 @@ ShapePath {
   property real rightPlateauHeight: rightPanel.bumpHeight - (rightPanel.arcRadius * 2)
   property real rightHorizontalWidth: rightPanel.bumpWidth - (rightPanel.arcRadius * 2)
 
-  startX: frame.innerLeftEdge + Config.frame.radius
+  startX: frame.innerLeftEdge + Config.frame.cornerRadius
   startY: frame.innerTopEdge
 
   // top left line
@@ -94,15 +94,15 @@ ShapePath {
 
   // top right line
   PathLine { 
-    x: frame.innerRightEdge - Config.frame.radius
+    x: frame.innerRightEdge - Config.frame.cornerRadius
     y: frame.innerTopEdge
   }
 
   PathArc {
     x: frame.innerRightEdge
-    y: frame.innerTopEdge + Config.frame.radius
-    radiusX: Config.frame.radius
-    radiusY: Config.frame.radius
+    y: frame.innerTopEdge + Config.frame.cornerRadius
+    radiusX: Config.frame.cornerRadius
+    radiusY: Config.frame.cornerRadius
   }
 
   PathLine { 
@@ -157,14 +157,14 @@ ShapePath {
 
   PathLine { 
     x: frame.innerRightEdge
-    y: frame.innerBottomEdge - Config.frame.radius
+    y: frame.innerBottomEdge - Config.frame.cornerRadius
   }
 
   PathArc {
-    x: frame.innerRightEdge - Config.frame.radius
+    x: frame.innerRightEdge - Config.frame.cornerRadius
     y: frame.innerBottomEdge
-    radiusX: Config.frame.radius
-    radiusY: Config.frame.radius
+    radiusX: Config.frame.cornerRadius
+    radiusY: Config.frame.cornerRadius
   }
 
   PathLine {
@@ -220,16 +220,16 @@ ShapePath {
 
   // bottom left line
   PathLine { 
-    x: frame.innerLeftEdge + Config.frame.radius
+    x: frame.innerLeftEdge + Config.frame.cornerRadius
     y: frame.innerBottomEdge
   }
 
   // bottom left arc
   PathArc {
     x: frame.innerLeftEdge
-    y: frame.innerBottomEdge - Config.frame.radius
-    radiusX: Config.frame.radius
-    radiusY: Config.frame.radius
+    y: frame.innerBottomEdge - Config.frame.cornerRadius
+    radiusX: Config.frame.cornerRadius
+    radiusY: Config.frame.cornerRadius
   }
 
   // bottom left line
@@ -286,14 +286,14 @@ ShapePath {
   // top left line
   PathLine { 
     x: frame.innerLeftEdge
-    y: frame.innerTopEdge + Config.frame.radius
+    y: frame.innerTopEdge + Config.frame.cornerRadius
   }
 
   // top left arc
   PathArc {
-    x: frame.innerLeftEdge + Config.frame.radius
+    x: frame.innerLeftEdge + Config.frame.cornerRadius
     y: frame.innerTopEdge 
-    radiusX: Config.frame.radius
-    radiusY: Config.frame.radius
+    radiusX: Config.frame.cornerRadius
+    radiusY: Config.frame.cornerRadius
   }
 }

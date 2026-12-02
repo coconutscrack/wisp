@@ -41,12 +41,11 @@ ListView {
         break
       case Qt.Key_Return:
         event.accepted = true
-        if (currentItem == null) return
+        if (currentItem == null) return;
+
         if (currentItem.modelData.pairing) {
           currentItem.modelData.cancelPair()
-          return
-        }
-        if (currentItem.modelData.paired) {
+        } else if (currentItem.modelData.paired) {
           currentItem.modelData.connected = !currentItem.modelData.connected
         } else {
           currentItem.modelData.pair()

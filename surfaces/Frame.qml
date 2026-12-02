@@ -38,9 +38,9 @@ PanelWindow {
     layer.enabled: true
     layer.effect: MultiEffect {
       autoPaddingEnabled: false
-      blurMax: Config.frame.thickness
+      blurMax: 16
       shadowColor: Colors.shadow
-      shadowEnabled: true
+      shadowEnabled: false
       shadowBlur: 1.0
     }
 
@@ -74,6 +74,7 @@ PanelWindow {
     Clock {
       id: clock
       opacity: topPanel.openByOverlay ? 1 : 0
+      scale: topPanel.openByOverlay ? 1 : 0
       anchors.verticalCenter: topPanel.verticalCenter
       anchors.horizontalCenter: topPanel.horizontalCenter
     }
@@ -108,6 +109,7 @@ PanelWindow {
       width: bottomPanel.contentWidth
 
       opacity: bottomPanel.open ? 1 : 0
+      scale: bottomPanel.open ? 1 : 0
 
       Behavior on cellOffset {
         SequentialAnimation {
@@ -161,6 +163,7 @@ PanelWindow {
       anchors.verticalCenter: leftPanel.verticalCenter
       anchors.horizontalCenter: leftPanel.horizontalCenter
       opacity: leftPanel.open ? 1 : 0
+      scale: leftPanel.open ? 1 : 0
 
       onSliderPressedChanged: {
         if (!sliderPressed) {
@@ -210,6 +213,7 @@ PanelWindow {
       anchors.verticalCenter: rightPanel.verticalCenter
       anchors.horizontalCenter: rightPanel.horizontalCenter
       opacity: rightPanel.open ? 1 : 0
+      scale: rightPanel.open ? 1 : 0
 
       onSliderPressedChanged: {
         if (!sliderPressed) {

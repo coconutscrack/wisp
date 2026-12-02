@@ -15,10 +15,6 @@ ListView {
     running: false
     from: 0; to: 1; 
     duration: listView.currentItem?.model.confDuration ?? 1500
-    onFinished: { 
-      Power[listView.currentItem?.model.serviceFunc]() 
-      holdInterval = 0
-    }
   }
 
   clip: true
@@ -84,9 +80,12 @@ ListView {
   }
   Keys.onReleased: function(event) {
     if (event.key == Qt.Key_Return && !event.isAutoRepeat) {
-        fillAnim.stop()
-        holdInterval = 0
-        event.accepted = true
+      fillAnim.stop()
+      if (holdInterval == 1) {
+        Power[listView.currentItem?.model.serviceFunc]() 
+      }
+      holdInterval = 0
+      event.accepted = true
     }
   }
 

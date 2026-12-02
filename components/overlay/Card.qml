@@ -15,6 +15,27 @@ Rectangle {
     id: loader
     anchors.centerIn: parent
     sourceComponent: expanded ? expandedComponent : neutralComponent
+    onLoaded: anim.start()
+
+    ParallelAnimation {
+      id: anim
+      NumberAnimation {
+        target: loader
+        property: "scale"
+        from: 0
+        to: 1
+        easing.type: Config.anims.cardStateCurve
+        duration: Config.anims.cardStateDuration
+      }
+      NumberAnimation {
+        target: loader
+        property: "opacity"
+        from: 0
+        to: 1
+        easing.type: Config.anims.cardStateCurve
+        duration: Config.anims.cardStateDuration
+      }
+    }
   }
   anchors.verticalCenter: parent.verticalCenter
   width: expanded ? loader.width + Config.card.padding * 2 : Config.card.size
@@ -28,7 +49,7 @@ Rectangle {
     shadowEnabled: true
     shadowBlur: 1.0
   }
-  color: Colors.surface
+  color: Colors.background
   Behavior on width {
     NumberAnimation { 
       easing.type: Config.anims.cardStateCurve

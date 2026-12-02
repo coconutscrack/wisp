@@ -10,7 +10,7 @@ Card {
     if (!expanded) Wifi.toggle()
   }
   border.width: 2
-  border.color: Wifi.enabled ? Colors.border : "transparent"
+  border.color: Wifi.enabled ? Colors.text : Colors.border
   Component {
     id: wifiNeutral
     WifiNeutral {}

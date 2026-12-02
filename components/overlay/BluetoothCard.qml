@@ -11,7 +11,7 @@ Card {
     BluetoothService.toggle()
   }
   border.width: 2
-  border.color: BluetoothService.enabled ? Colors.border : "transparent"
+  border.color: BluetoothService.enabled ? Colors.text : Colors.border
   Component {
     id: bluetoothNeutral
     BluetoothNeutral {}

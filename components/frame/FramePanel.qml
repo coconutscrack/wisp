@@ -35,7 +35,7 @@ Item {
   }
   property real bumpRadius: { 
     let tmp_r = (contentWidth < contentHeight ? contentWidth / 2 : contentHeight / 2) 
-    tmp_r > Config.frame.radius ? Config.frame.radius : tmp_r 
+    tmp_r > Config.frame.panelRadius ? Config.frame.panelRadius : tmp_r 
   }
   readonly property real arcRadius: {
     Math.min(bumpRadius, horizontal ? bumpHeight / 2 : bumpWidth / 2)

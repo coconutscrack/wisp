@@ -24,4 +24,10 @@ Column {
       duration: Config.anims.fadeDuration
     }
   }
+  Behavior on scale {
+    NumberAnimation { 
+      easing.type: Config.anims.fadeCurve
+      duration: Config.anims.fadeDuration
+    }
+  }
 }

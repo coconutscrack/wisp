@@ -17,6 +17,13 @@ Item {
     }
   }
 
+  Behavior on scale {
+    NumberAnimation { 
+      easing.type: Config.anims.fadeCurve
+      duration: Config.anims.fadeDuration
+    }
+  }
+
   Row {
     anchors.verticalCenter: parent.verticalCenter
     x: (root.width / 2) - (Config.workspaces.slotWidth / 2) - (root.cellOffset * Config.workspaces.slotWidth)

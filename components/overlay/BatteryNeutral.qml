@@ -49,8 +49,11 @@ Column {
   }
   Text {
     text: {
+      if (Battery.chargePercentage * 100 == 100) {
+        return "Full"
+      }
       let s = `${Battery.chargePercentage * 100}% • ${Battery.timeToEmpty}s`;
-      return Battery.chargePercentage * 100
+      return s
     }
     color: Colors.text
     font.family: Fonts.text

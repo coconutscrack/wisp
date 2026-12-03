@@ -2,12 +2,15 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
-import Quickshell.Networking
 import Quickshell.Services.UPower
 
 Singleton {
   readonly property bool isLaptopBattery: UPower.displayDevice.isLaptopBattery
-  readonly property real chargePercentage: UPower.displayDevice.percentage
+  readonly property real chargePercentage: { Math.round(UPower.displayDevice.percentage * 100) }
   readonly property real timeToEmpty: UPower.displayDevice.timeToEmpty
-  readonly property bool isCharging: UPower.displayDevice.state == UPowerDeviceState.Charging
+  readonly property real timeToFull: UPower.displayDevice.timeToFull
+  readonly property int state: UPower.displayDevice.state
+  readonly property int health: {
+    return UPower.devices.values.find((d) => d.isLaptopBattery)?.healthPercentage
+  }
 }

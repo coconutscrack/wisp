@@ -135,7 +135,7 @@ ListView {
         }
         color: Colors.textMuted
         font.family: Fonts.text
-        font.pixelSize: parent.height / 3
+        font.pixelSize: 14
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         rightPadding: listView.padding

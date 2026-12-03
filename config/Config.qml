@@ -14,4 +14,5 @@ Singleton {
   readonly property WifiCardConfig wifiCard: WifiCardConfig {}
   readonly property BluetoothCardConfig bluetoothCard: BluetoothCardConfig {}
   readonly property PowerCardConfig powerCard: PowerCardConfig {}
+  readonly property BatteryCardConfig batteryCard: BatteryCardConfig {}
 }

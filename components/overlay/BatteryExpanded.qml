@@ -51,7 +51,7 @@ Column {
         }
         color: Colors.textMuted
         font.family: Fonts.text
-        font.pixelSize: 14
+        font.pixelSize: Fonts.textSize
         anchors.right: parent.right
       }
       Text {
@@ -89,7 +89,7 @@ Column {
         }
         color: Colors.textMuted
         font.family: Fonts.text
-        font.pixelSize: 14
+        font.pixelSize: Fonts.textSize
         anchors.right: parent.right
       }
     }
@@ -97,7 +97,7 @@ Column {
 
   Item {
     width: container.width
-    height: 18
+    height: 14
     Rectangle {
       width: parent.width - (2 * container.textPadding)
       height: parent.height / 2
@@ -146,45 +146,122 @@ Column {
     }
   }
 
-  Rectangle {
+  Item {
+    id: divider
     width: container.width - container.textPadding * 2
-    anchors.left: parent.left
-    anchors.leftMargin: container.textPadding
-    height: 1
-    color: Colors.border
+    height: Config.batteryCard.entryHeight / 2
+    Rectangle {
+      width: container.width - container.textPadding * 2
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.leftMargin: container.textPadding
+      height: 1
+      color: Colors.border
+    }
   }
+
   ListView {
+    id: listView
     model: powerProfiles
+    width: container.width
+    height: Config.batteryCard.entryHeight * 3
+
     ListModel {
       id: powerProfiles
 
       ListElement {
-        profile: "Power saver"
-        icon: "󰌾"
+        profileText: "Power saver"
+        profile: PowerProfile.PowerSaver
+        icon: "󰌪"
       }
       ListElement {
-        profile: "Balanced"
-        icon: "󰽥"
+        profileText: "Balanced"
+        profile: PowerProfile.Balanced
+        icon: "󰗑"
       }
       ListElement {
-        action: "Performance"
-        icon: "󰍃"
+        profileText: "Performance"
+        profile: PowerProfile.Performance
+        icon: "󱐋"
+      }
+    }
+
+    Component.onCompleted: {
+      listView.forceActiveFocus()
+    }
+    Keys.onPressed: function(event) {
+      switch (event.key) {
+        case Qt.Key_J:
+          listView.incrementCurrentIndex()
+          event.accepted = true
+          break
+        case Qt.Key_K:
+          listView.decrementCurrentIndex()
+          event.accepted = true
+          break
+        case Qt.Key_Return:
+          PowerProfiles.profile = listView.currentItem.model.profile
+          event.accepted = true
       }
     }
 
     delegate: Item {
+      id: itemWrapper
       required property var model
       required property var index
+      property bool isActive: model.profile === PowerProfiles.profile
+      width: container.width
+      height: Config.batteryCard.entryHeight
       Rectangle {
-        width: container.width
-        height: Config.batteryCard.expandedWidth
-        Text {
-            
-        }        
-
-        Text {
-          
+        anchors.fill: parent
+        radius: Config.card.outerRadius - Config.card.padding
+        color: {
+          if (itemWrapper.ListView.isCurrentItem) {
+            return Colors.border
+          } else {
+            return "transparent"
+          }
         }
+        Text {
+          id: icon
+          text: model.icon
+          x: container.textPadding
+          width: font.pixelSize
+          color: Colors.text
+          font.family: Fonts.icon
+          font.pixelSize: Fonts.textIconSize
+          verticalAlignment: Text.AlignVCenter
+          horizontalAlignment: Text.AlignHCenter
+          anchors.verticalCenter: parent.verticalCenter
+        }
+        Text {
+          text: "  " + model.profileText   
+          width: container.width * (2/3)
+          x: container.textPadding + icon.width
+          color: Colors.text
+          font.family: Fonts.text
+          font.pixelSize: Fonts.textSize
+          verticalAlignment: Text.AlignVCenter
+          anchors.verticalCenter: parent.verticalCenter
+          elide: Text.ElideRight
+        }        
+        Text {
+          text: "󰄬"
+          opacity: itemWrapper.isActive
+          color: Colors.text
+          font.family: Fonts.icon
+          font.pixelSize: Fonts.textIconSize
+          verticalAlignment: Text.AlignVCenter
+          anchors.verticalCenter: parent.verticalCenter
+          anchors.right: parent.right
+          rightPadding: container.textPadding
+          Behavior on opacity {
+            NumberAnimation { 
+              easing.type: Config.anims.fadeCurve
+              duration: Config.anims.fadeDuration
+            }
+          }
+        }        
       }     
     }
   }

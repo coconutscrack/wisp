@@ -1,10 +1,10 @@
-import Quickshell
 import QtQuick
 import QtQml
 import QtQuick.Effects
 import qs.config
 
 Rectangle {
+  id: root
   required property Component neutralComponent
   required property Component expandedComponent
   readonly property bool hasQuickAction: typeof quickAction == 'function'
@@ -14,7 +14,7 @@ Rectangle {
   Loader {
     id: loader
     anchors.centerIn: parent
-    sourceComponent: expanded ? expandedComponent : neutralComponent
+    sourceComponent: root.expanded ? root.expandedComponent : root.neutralComponent
     onLoaded: anim.start()
 
     ParallelAnimation {

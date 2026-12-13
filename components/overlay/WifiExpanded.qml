@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import Quickshell.Networking
 import QtQuick
@@ -11,7 +13,7 @@ ListView {
     id: sModel
     values: {
       if (Wifi.scannedNetworks == undefined) return undefined
-      return [... Wifi.scannedNetworks.values].sort(sectionizeNetworks)
+      return [... Wifi.scannedNetworks.values].sort(listView.sectionizeNetworks)
     }
   }
 
@@ -60,10 +62,14 @@ ListView {
         listView.decrementCurrentIndex()
         event.accepted = true
         break
+      case Qt.Key_X:
+        listView.currentItem.modelData.forget();
+        event.accepted = true;
+        break
       case Qt.Key_Return:
         event.accepted = true
         if (currentItem == null) break
-        if (currentItem.modelData.connected) {
+        if (currentItem.modelData.connected || currentItem.modelData.state == ConnectionState.Connecting) {
           currentItem.modelData.disconnect()
           break
         }
@@ -172,12 +178,24 @@ ListView {
         leftPadding: listView.padding
         elide: Text.ElideRight
       }
+
       TextInput {
         id: pskInput
 
-        visible: modelData == listView.pskNetwork
+        visible: itemWrapper.modelData == listView.pskNetwork
         onVisibleChanged: {
           if (visible) forceActiveFocus()
+        }
+
+        Connections {
+            target: itemWrapper.modelData
+
+            function onConnectionFailed(reason) {
+                if (!itemWrapper.requiresPsk) return;
+                listView.currentIndex = itemWrapper.index
+                listView.pskNetwork = itemWrapper.modelData
+                // show notification for reason.
+            }
         }
 
         x: signalStrengthIcon.width
@@ -200,7 +218,7 @@ ListView {
           listView.forceActiveFocus()
         }
         Keys.onReturnPressed: {
-          modelData.connectWithPsk(text)
+          itemWrapper.modelData.connectWithPsk(text)
           closeInputBox()
         }
         Keys.onEscapePressed: {

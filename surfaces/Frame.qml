@@ -70,7 +70,33 @@ PanelWindow {
     direction: "top"
     openWidth: clock.width
     openHeight: clock.height
+    
+    Loader {
+      id: topLoader
+      anchors.centerIn: parent
+      sourceComponent: root.expanded ? root.expandedComponent : root.neutralComponent
+      onLoaded: anim.start()
 
+      ParallelAnimation {
+        id: anim
+        NumberAnimation {
+          target: loader
+          property: "scale"
+          from: 0
+          to: 1
+          easing.type: Config.anims.cardStateCurve
+          duration: Config.anims.cardStateDuration
+        }
+        NumberAnimation {
+          target: loader
+          property: "opacity"
+          from: 0
+          to: 1
+          easing.type: Config.anims.cardStateCurve
+          duration: Config.anims.cardStateDuration
+        }
+      }
+    }
     Clock {
       id: clock
       opacity: topPanel.openByOverlay ? 1 : 0

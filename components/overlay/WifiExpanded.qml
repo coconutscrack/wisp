@@ -69,7 +69,7 @@ ListView {
       case Qt.Key_Return:
         event.accepted = true
         if (currentItem == null) break
-        if (currentItem.modelData.connected || currentItem.modelData.state == ConnectionState.Connecting) {
+        if (currentItem.modelData.connected) {
           currentItem.modelData.disconnect()
           break
         }

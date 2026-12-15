@@ -29,6 +29,7 @@ PanelWindow {
   }
 
   WlrLayershell.namespace: "qs"
+  WlrLayershell.keyboardFocus: AppLauncherStatus.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   color: "transparent"
   exclusionMode: ExclusionMode.Ignore
@@ -68,41 +69,64 @@ PanelWindow {
     id: topPanel
 
     direction: "top"
-    openWidth: clock.width
-    openHeight: clock.height
-    
-    Loader {
-      id: topLoader
-      anchors.centerIn: parent
-      sourceComponent: root.expanded ? root.expandedComponent : root.neutralComponent
-      onLoaded: anim.start()
+    openWidth: topLoader.width
+    openHeight: topLoader.height
+    openByChange: AppLauncherStatus.open
 
-      ParallelAnimation {
-        id: anim
-        NumberAnimation {
-          target: loader
-          property: "scale"
-          from: 0
-          to: 1
-          easing.type: Config.anims.cardStateCurve
-          duration: Config.anims.cardStateDuration
-        }
-        NumberAnimation {
-          target: loader
-          property: "opacity"
-          from: 0
-          to: 1
-          easing.type: Config.anims.cardStateCurve
-          duration: Config.anims.cardStateDuration
+    property Component desiredComp: {
+      if (AppLauncherStatus.open) {
+        return launcherComp;
+      } else if (OverlayStatus.open) {
+         return clockComp;
+      } else {
+        return null;
+      }
+    }
+    property Component activeComp: null
+    onDesiredCompChanged: { if (desiredComp) activeComp = desiredComp; }
+        
+    Item {
+      opacity: topPanel.open ? 1 : 0
+      scale: topPanel.open ? 1 : 0
+      anchors.centerIn: parent
+      Loader {
+        id: topLoader
+        anchors.centerIn: parent
+        sourceComponent: topPanel.activeComp
+        onLoaded: anim.start()
+
+        ParallelAnimation {
+          id: anim
+          NumberAnimation {
+            target: topLoader
+            property: "scale"
+            from: 0
+            to: 1
+            easing.type: Config.anims.cardStateCurve
+            duration: Config.anims.cardStateDuration
+          }
+          NumberAnimation {
+            target: topLoader
+            property: "opacity"
+            from: 0
+            to: 1
+            easing.type: Config.anims.cardStateCurve
+            duration: Config.anims.cardStateDuration
+          }
         }
       }
     }
-    Clock {
-      id: clock
-      opacity: topPanel.openByOverlay ? 1 : 0
-      scale: topPanel.openByOverlay ? 1 : 0
-      anchors.verticalCenter: topPanel.verticalCenter
-      anchors.horizontalCenter: topPanel.horizontalCenter
+    Component {
+      id: clockComp
+      Clock {
+        opacity: topPanel.openByOverlay ? 1 : 0
+        scale: topPanel.openByOverlay ? 1 : 0
+      }
+    }
+    Component {
+      id: launcherComp
+      AppLauncher {
+      }
     }
   }
 

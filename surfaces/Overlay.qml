@@ -14,7 +14,8 @@ PanelWindow {
     }
   }
 
-  WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+  WlrLayershell.keyboardFocus: AppLauncherStatus.open ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+
   anchors {
     top: true
     bottom : true

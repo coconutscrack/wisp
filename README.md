@@ -1,92 +1,125 @@
 # Wisp
 
-A desktop shell for [Hyprland](https://hyprland.org), built with [Quickshell](https://quickshell.org) (QML).
+A 100% barless, keyboard-first, OLED-native desktop shell for [Hyprland](https://hyprland.org), built with [Quickshell](https://quickshell.org) (Qt 6 QML / Vulkan).
 
-Wisp is a **soft frame**: a thin frame around the whole screen with rounded inner corners. The frame reserves its space, so windows tile inside it. Panels grow out of the frame's edges when they're needed and go back into it afterwards, so the frame looks like it bulges out.
+Your screen stays completely clear until you summon Wisp. Instead of a persistent top bar, Wisp combines a **Helix-style OS leader key (`Super+,`)** with **standalone dynamic popups** that float over fullscreen apps.
 
-## Two modes
+## Architecture
 
-**The clean frame (default).** Every panel is hidden, so the frame is just a clean outline. A panel comes out only when its trigger fires, then goes back:
+### 1. OS Leader Key (`Super+,`) — `WhichKeyMenu` + `WidgetHost`
 
-- **Change-driven**: comes out when something changes. For example, switching workspaces or changing the volume.
-- **Threshold-driven**: stays inside the frame until it matters. For example, battery only when it's low.
+Pressing `Super+,` opens a compact, 1-column Helix-style leader menu in the bottom-right corner directly over your live workspace (no fullscreen blur or dim):
 
-**The overlay (summoned).** A keybind blurs the screen behind the frame and brings every panel out at once. In the middle sits a **control centre**: a row of cards for Wi-Fi, Bluetooth and similar. Each card has a quick action and expands into a fuller view, all from the keyboard.
+- **Telemetry header**: Clock, date, live wattage (laptops) or `AC` (desktops), reactive micro-bars (`BAT · CPU · RAM · TMP` on laptops; `CPU · RAM · TMP` on desktops), and a Now Playing strip (`Space` plays/pauses, auto-hides when silent).
+- **Single-key chords (lowercase / left-click)**: Jump straight into a single focused widget.
+- **Instant toggles (`Shift+key` / right-click)**: Run a quick action and close immediately (`W` Wi-Fi radio, `B` Bluetooth, `T` Dark ↔ Light theme, `N` DND).
+- **Smart hybrid widget placement**: Compact control widgets morph in-place in the bottom-right corner; larger content widgets (`Wallpaper`, `Todo`) open centered.
+- **`Esc`** closes the overlay (or dismisses an inline input like the Wi-Fi password drawer first). **`Super+,`** while inside a widget jumps back to the leader menu; pressing it on the leader menu closes it.
+
+### 2. Dynamic Popups
+
+Lightweight floating surfaces on `WlrLayer.Overlay` that follow the focused monitor and render over fullscreen windows:
+
+- **App Launcher (`Super+Space`)**: Upper-center floating command palette with fuzzy search (`fuzzysort`), monogram squircle badges, keyboard (`↑`/`↓`, `Tab`/`Shift+Tab`, `↵`, `Esc`) and mouse navigation, and terminal app launching via `kitty -e`.
+- **Workspace Indicator**: Top-center click-through pill showing occupied and focused workspaces on workspace switch (2s auto-hide, per-screen).
+- **Volume & Brightness HUD (`SliderPopup`)**: Unified bottom-center click-through horizontal slider pill shared by volume and brightness keys (2s auto-hide, per-screen).
+
+### 3. Reactive Theme Engine
+
+`services/Theme.qml` provides semantic palettes (`vesper-oled`, `vesper-dark`, `vesper-light`) exposed through `config/Colors.qml` and persisted in `StateStore`. Switching themes syncs across:
+
+- Wisp surfaces and tokens
+- Hyprland borders (`hyprctl eval`)
+- GTK / XDG desktop portal color scheme (`gsettings`)
+- `hyprlock` variables (`~/.config/hypr/wisp-theme.conf`)
 
 ## What works so far
 
-### The frame
+- **Dynamic Popups**: App Launcher (`LauncherModal`), Workspace HUD (`WorkspacePopup`), and unified Volume/Brightness HUD (`SliderPopup`).
+- **Leader Menu (`WhichKeyMenu`)**: Telemetry bars (`SystemStats`, `Battery`, `Time`), live MPRIS Now Playing strip, all 10 chord entries, `Shift+key` / right-click quick toggles, and mouse navigation.
+- **Wi-Fi Widget (`w` / `W`)**: Live scanning, pinned connected network card with disconnect action, sorted available networks with signal bars and security badges, inline password drawer for WPA/WPA2/WPA3 (`Sae`), forget (`x`), disconnect (`d`), and radio toggle (`t` or clickable header chip).
+- **Theme & State Persistence**: `StateStore` (`JsonAdapter` at `Quickshell.statePath("state.json")`), reactive `Theme` engine, and zero-idle polling (`Time` and `SystemStats` pause whenever the overlay is closed).
 
-- **Frame**: a frame around the focused monitor, with rounded inner corners and a soft shadow. Four invisible strips reserve its space on each edge. It hides while a window is fullscreen, unless a panel is open.
-- **Workspace panel** (bottom edge): comes out on a workspace switch and closes 2 seconds later. It shows five of the ten workspaces with the current one centred, scrolls sideways on a switch, and fades and shrinks the neighbours with their distance.
-- **Volume panel** (right edge): comes out when a volume key is pressed, with a mute button and a draggable slider.
-- **Brightness panel** (left edge): comes out when a brightness key is pressed, with a draggable slider. It finds the backlight device on its own and never goes below a minimum brightness.
-- The volume and brightness panels stay open while you drag the slider or hover over them, and close 2 seconds after you leave.
-- **Clock panel** (top edge): the date and time. It comes out only with the overlay.
+## Leader Keymap (`Super+,`)
 
-Every bump rises out of the frame with arcs, sized from what it holds, and animates open and closed.
+| Key | Widget | `Shift+key` / Right-click | Status |
+| --- | --- | --- | --- |
+| `w` | Wi-Fi | Toggle Wi-Fi radio | Implemented |
+| `b` | Bluetooth | Toggle Bluetooth adapter | Planned |
+| `e` | Battery *(laptops only)* | — | Planned |
+| `p` | Power | — | Planned |
+| `t` | Theme | Toggle OLED ↔ Light | Planned *(quick toggle works)* |
+| `i` | Wallpaper | — | Planned |
+| `d` | Todo | — | Planned |
+| `n` | Alerts / Notifications | Toggle Do Not Disturb | Planned *(quick toggle works)* |
+| `m` | Media | `Space` in menu plays/pauses | Planned *(menu strip works)* |
+| `s` | System Stats | — | Planned *(header telemetry works)* |
 
-### The overlay
+## Roadmap
 
-Super+Comma blurs and tints the screen behind the frame, and every panel comes out with it. Hyprland fades it in and out, blur included. It also appears over fullscreen windows, and it closes on its own when you switch workspaces.
+See [MIGRATION.md](./MIGRATION.md) for the full roadmap and build checklist:
 
-The overlay takes the keyboard while it's open. The control centre is a carousel of cards that slides to keep the focused card in the middle:
+- **Phase 3 (in progress)**: `BluetoothWidget`, `BatteryWidget`, `PowerWidget`, `MediaWidget`, `StatsWidget`.
+- **Phase 4**: `ThemeWidget` picker and `WallpaperWidget` thumbnail grid (`awww img`).
+- **Phase 5**: Native `NotificationServer` toasts (`NotificationPopups`) and `AlertsWidget` history.
+- **Phase 6**: Persistent `TodoWidget` with categories, priorities, and inline quick-add.
 
-- **Wi-Fi card**: an icon for the signal strength and the connected network's name. Its quick action turns Wi-Fi on or off. Expanded, it scans and lists nearby networks with their signal, security and connection state. Choosing a network connects to it, or disconnects if it's already connected. A WPA/WPA2 Personal network you haven't joined before asks for its password inline.
-- **Bluetooth card**: an icon and whether a device is connected. Its quick action turns Bluetooth on or off. Expanded, it scans and lists devices with an icon for their type, their battery level when known, and their connection state. Choosing a device connects or disconnects it.
+## IPC Commands
 
-| Key | Card row | Expanded card |
-| --- | --- | --- |
-| `H` / `L` | Focus the previous / next card | |
-| `J` / `K` | | Move down / up the list |
-| `Space` | Run the focused card's quick action | |
-| `Enter` | Expand the focused card | Connect / disconnect the selected entry |
-| `Esc` | Close the overlay | Collapse the card (or cancel the password prompt) |
+Control Wisp directly from scripts or Hyprland bindings via `qs ipc`:
 
-## Planned
-
-- **Special workspaces**: the workspace panel shows the special workspace's name instead of the row.
-- More control centre cards.
-- The **hint panel** in the bottom-left, listing the overlay's hotkeys.
-- A **settings widget** backed by a plain data file, so settings can change at runtime and Hyprland can read the ones it shares (the brightness minimum first).
-- Possibly more frame panels later: low battery, network only on disconnect, now playing, notifications.
+```bash
+qs -c ~/Projects/wisp ipc call wisp toggleOverlay
+qs -c ~/Projects/wisp ipc call wisp toggleLauncher
+qs -c ~/Projects/wisp ipc call wisp openWidget wifi
+qs -c ~/Projects/wisp ipc call wisp close
+qs -c ~/Projects/wisp ipc call wisp toggleTheme
+qs -c ~/Projects/wisp ipc call wisp setTheme vesper-oled
+qs -c ~/Projects/wisp ipc call wisp toggleDnd
+```
 
 ## Requirements
 
 - Hyprland
-- Quickshell
+- Quickshell (Qt 6, Vulkan RHI)
 - PipeWire (volume)
 - `brightnessctl` (brightness)
 - NetworkManager (Wi-Fi)
 - BlueZ (Bluetooth)
-- The fonts JetBrains Mono and JetBrainsMono Nerd Font Propo
+- UPower & `power-profiles-daemon` (battery)
+- `kitty` (launching `Terminal=true` desktop entries)
+- Fonts: **JetBrains Mono** and **Lucide**
 
 ### Hyprland setup
 
-- **Blur:** the overlay window uses the layer namespace `wisp-overlay`. Add a layer rule matching it that enables blur, with `ignore_alpha` so only painted pixels are blurred. The frame uses the namespace `qs` and needs no rule; it isn't meant to be blurred.
-- **Fade:** set Hyprland's layer animations to the `fade` style, so the overlay fades in and out.
-- **Overlay key:** bind a key with the `global` dispatcher to `quickshell:toggle-overlay` (Wisp uses Super+Comma).
-- **Volume and brightness keys:** Hyprland changes the volume and brightness itself, so the keys keep working even when Quickshell isn't running. To make the panels come out too, also bind each key with the `global` dispatcher:
-  - `quickshell:raise-volume`, `quickshell:lower-volume` and `quickshell:mute`
-  - `quickshell:brightness-up` and `quickshell:brightness-down`
-- **Brightness minimum:** Wisp's minimum lives in `config/BrightnessControlsConfig.qml` (`minBrightness`). Pass the same value to `brightnessctl -n` in your Hyprland brightness binds, and keep the two in sync by hand for now.
-- Set `gaps_out` so windows leave a gap inside the frame, and window rounding to match the frame's inner corners (30).
+- **Global shortcuts**: Bind keys using the `global` dispatcher to:
+  - `quickshell:toggle-overlay` (recommended: `Super+,`)
+  - `quickshell:toggle-launcher` (recommended: `Super+Space`)
+  - `quickshell:raise-volume`, `quickshell:lower-volume`, `quickshell:mute`
+  - `quickshell:brightness-up`, `quickshell:brightness-down`
+- **Layer animations**: Standard Hyprland layer `fade` animations work cleanly with Wisp's layer namespaces (`wisp-overlay`, `wisp-launcher`, `wisp-slider`, `wisp-workspace`). No fullscreen blur rules are needed.
+- **Brightness minimum**: Keep `config/BrightnessControlsConfig.qml` (`minBrightness`) in sync with your `brightnessctl -n` Hyprland bind.
 
 ## Running
 
-`~/.config/quickshell/` may hold an older copy of Wisp, so start Quickshell pointing at this project: `qs -c` followed by the path to this folder. `qs log -c` with the same path shows the log.
+```bash
+qs -c ~/Projects/wisp
+qs log -c ~/Projects/wisp
+```
 
-## Files
+## Project Layout
 
-- `shell.qml`: entry point.
-- `surfaces/`: windows and their triggers.
-  - `ShellWrapper.qml`: for each monitor, the strips, the overlay window and the frame window, plus whether the monitor is focused and has a fullscreen window.
-  - `Spacer.qml`: an invisible strip that reserves one edge.
-  - `Overlay.qml`: the overlay's blurred, full-screen window, its keyboard handling and the carousel.
-  - `Frame.qml`: the window that draws the frame and its four panels, and when each opens and closes.
-- `components/`: visuals with no window.
-  - Frame: `FrameInnerEdge` (the frame's shape), `FramePanel` (one bump on an edge), `WorkspaceRow`, `Clock`, `Volume`, `VolumeIcon`, `VolumeSlider`, `Brightness`, `BrightnessIcon`, `BrightnessSlider`.
-  - Control centre: `Carousel`, `Card` (the base for every card: size, shadow, quick action and expanding), and each card split into its card, neutral view and expanded view: `WifiCard`, `WifiNeutral`, `WifiExpanded`, `BluetoothCard`, `BluetoothNeutral`, `BluetoothExpanded`.
-- `services/`: data with no visuals: `Time`, `FocusedWorkspace`, `Audio`, `Backlight`, `Wifi`, `BluetoothService`, `OverlayStatus` (which also holds the overlay's shortcut).
-- `config/`: `Colors` (the palette by role), `Colors1` (a light palette, not loaded), `Fonts`, and `Config` with one group per feature (`AnimsConfig`, `FrameConfig`, `WorkspacesConfig`, `ClockConfig`, `VolumeControlsConfig`, `BrightnessControlsConfig`, `CardConfig`, `WifiCardConfig`, `BluetoothCardConfig`).
-- `legacy/`: the old workspace indicator and clock, kept for reference and not loaded.
+- `shell.qml`: Entry point (sets `QSG_RHI_BACKEND=vulkan` and mounts `ShellWrapper`).
+- `surfaces/`: Wayland layer-shell windows and modal hosts.
+  - `ShellWrapper.qml`: Mounts active-monitor modals (`Overlay`, `LauncherModal`) and per-screen HUD popups (`SliderPopup`, `WorkspacePopup`).
+  - `Overlay.qml`: Fullscreen transparent click-outside backdrop + dynamic exclusive keyboard focus hosting `WhichKeyMenu` and `WidgetHost`.
+  - `WhichKeyMenu.qml`: 1-column Helix leader menu with telemetry bars and MPRIS Now Playing strip.
+  - `WidgetHost.qml`: Dynamic `Loader` switching between focused widgets.
+  - `popups/`: `LauncherModal.qml`, `SliderPopup.qml`, `WorkspacePopup.qml`.
+- `components/`:
+  - `ui/`: Domain-agnostic primitives (`PopupSurface`, `WidgetShell`, `KeyList`, `TextField`, `SliderRow`).
+  - `widgets/`: Focused v2 widgets (`WifiWidget`, with more Phase 3–6 widgets coming).
+  - `overlay/`: Remaining v1 `*Expanded.qml` files kept temporarily as logic references until migrated (`BluetoothExpanded`, `BatteryExpanded`, `PowerExpanded`).
+- `services/`: Singleton data and system integrations (`ShellState`, `StateStore`, `Theme`, `SystemStats`, `Time`, `FocusedWorkspace`, `Audio`, `Backlight`, `Battery`, `Wifi`, `BluetoothService`, `Power`).
+- `config/`: Design tokens (`Colors`, `Fonts`, `Icons`, `Config`, `LayoutConfig`, `PopupConfig`, `MenuConfig`, `BrightnessControlsConfig`).
+- `utils/`: `fuzzysort.mjs` for launcher fuzzy matching.

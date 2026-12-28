@@ -1,76 +1,80 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.config
-import qs.components.overlay
 import qs.services
 
 PanelWindow {
-  id: root
+	id: root
 
-  onVisibleChanged: {
-    if (!visible) {
-      carousel.focusedCard.expanded = false
-    }
-  }
+	readonly property Item activeView: ShellState.menuOpen ? whichKey : widgetHost
 
-  WlrLayershell.keyboardFocus: AppLauncherStatus.open ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
+	visible: ShellState.overlayOpen
+	color: "transparent"
+	exclusionMode: ExclusionMode.Ignore
+	WlrLayershell.layer: WlrLayer.Overlay
+	WlrLayershell.keyboardFocus: root.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+	WlrLayershell.namespace: "wisp-overlay"
 
-  anchors {
-    top: true
-    bottom : true
-    left: true
-    right: true
-  }
+	anchors {
+		top: true
+		bottom: true
+		left: true
+		right: true
+	}
 
-  mask: Region {
-    item: overlay
-  }
+	MouseArea {
+		anchors.fill: parent
+		onClicked: ShellState.close()
+	}
 
-  WlrLayershell.namespace: "wisp-overlay"
+	MouseArea {
+		anchors.fill: root.activeView
+	}
 
-  color: "transparent"
-  exclusionMode: ExclusionMode.Ignore
+	function focusActive() {
+		if (!root.visible) return;
+		if (ShellState.menuOpen) {
+			whichKey.forceActiveFocus();
+		} else if (ShellState.widgetOpen) {
+			widgetHost.focusWidget();
+		}
+	}
 
-  Rectangle {
-    id: overlay
+	onVisibleChanged: {
+		if (visible) Qt.callLater(() => root.focusActive());
+	}
 
-    color: Qt.alpha(Colors.background, Colors.overlayAlpha)
+	Connections {
+		target: ShellState
+		function onActiveWidgetChanged() {
+			if (root.visible) Qt.callLater(() => root.focusActive());
+		}
+	}
 
-    anchors {
-      top: parent.top
-      bottom: parent.bottom
-      left: parent.left
-      right: parent.right
-    }
+	WhichKeyMenu {
+		id: whichKey
 
-    Keys.onPressed: function(event) {
-      switch (event.key) {
-        case Qt.Key_H:
-          carousel.moveFocusTo(carousel.focusedIdx - 1)
-          break
-        case Qt.Key_L:
-          carousel.moveFocusTo(carousel.focusedIdx + 1)
-          break
-        case Qt.Key_Space:
-          if (carousel.focusedCard.hasQuickAction) carousel.focusedCard.quickAction()
-          break
-        case Qt.Key_Return:
-          carousel.focusedCard.expanded = true
-          break
-        case Qt.Key_Escape:
-          if (carousel.focusedCard.expanded == true) {
-            carousel.focusedCard.expanded = false
-          } else {
-            OverlayStatus.open = false
-          }
-          break
-      }
-    }
+		visible: ShellState.menuOpen
+		focus: visible
+		anchors.right: parent.right
+		anchors.bottom: parent.bottom
+		anchors.margins: Config.popup.margin
+		Keys.onEscapePressed: ShellState.close()
+		Window.onActiveChanged: if (Window.active && visible) forceActiveFocus()
+	}
 
-    Carousel { 
-      id: carousel 
-      focus: true
-    }
-  }
+	WidgetHost {
+		id: widgetHost
+
+		visible: ShellState.widgetOpen
+		focus: visible
+		width: ShellState.centeredWidget ? Config.menu.centeredWidth : Config.menu.widgetWidth
+		x: ShellState.centeredWidget ? Math.round((parent.width - width) / 2) : parent.width - width - Config.popup.margin
+		y: ShellState.centeredWidget ? Math.round((parent.height - height) / 2) : parent.height - height - Config.popup.margin
+		Keys.onEscapePressed: ShellState.close()
+		Window.onActiveChanged: if (Window.active && visible) focusWidget()
+	}
 }

@@ -3,6 +3,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services
 
 Singleton {
   id: root
@@ -15,6 +16,7 @@ Singleton {
   SystemClock {
     id: clock
     precision: SystemClock.Seconds
+    enabled: ShellState.overlayOpen
   }
 
   property real bootMoment

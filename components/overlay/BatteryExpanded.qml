@@ -74,7 +74,7 @@ Column {
             case UPowerDeviceState.Charging:
             return Battery.timeToFull === 0 ? "estimating…" : timeToFull
             case UPowerDeviceState.PendingCharge:
-              return timeToEmpty
+              return timeToFull === 0 ? " " : timeToFull;
             case UPowerDeviceState.Discharging:
               return Battery.timeToEmpty === 0 ? "estimating…" : timeToEmpty
             case UPowerDeviceState.Empty:
@@ -84,7 +84,7 @@ Column {
             case UPowerDeviceState.FullyCharged:
               return " "
             case UPowerDeviceState.PendingDischarge:
-              return timeToFull
+              return timeToEmpty === 0 ? " " : timeToEmpty;
           }
         }
         color: Colors.textMuted
@@ -136,7 +136,7 @@ Column {
       id: health
       anchors.verticalCenter: parent.verticalCenter
       statName: "Health"
-      statVal: Battery.health.toFixed(1) + "%"
+      statVal: (Battery.health === undefined ? 0 : Battery.health.toFixed(1)) + "%"
     }
     BatteryStat {
       id: capacity

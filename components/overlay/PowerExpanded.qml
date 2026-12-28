@@ -110,6 +110,7 @@ ListView {
       height: {
         if (index == 0) return Config.powerCard.entryHeight
         if (index == 2) return dividerHeight
+        return 0;
       }
       color: "transparent"
       Text {

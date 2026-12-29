@@ -45,8 +45,12 @@ FocusScope {
 		active: ShellState.widgetOpen
 		sourceComponent: {
 			switch (ShellState.activeWidget) {
-				case ShellState.Widget.Wifi: return wifiComponent;
-				default:                     return placeholderComponent;
+				case ShellState.Widget.Wifi:      return wifiComponent;
+				case ShellState.Widget.Bluetooth: return bluetoothComponent;
+				case ShellState.Widget.Battery:   return batteryComponent;
+				case ShellState.Widget.Power:     return powerComponent;
+				case ShellState.Widget.Stats:     return statsComponent;
+				default:                          return placeholderComponent;
 			}
 		}
 		onLoaded: Qt.callLater(() => root.focusWidget())
@@ -55,6 +59,26 @@ FocusScope {
 	Component {
 		id: wifiComponent
 		WifiWidget {}
+	}
+
+	Component {
+		id: bluetoothComponent
+		BluetoothWidget {}
+	}
+
+	Component {
+		id: batteryComponent
+		BatteryWidget {}
+	}
+
+	Component {
+		id: powerComponent
+		PowerWidget {}
+	}
+
+	Component {
+		id: statsComponent
+		StatsWidget {}
 	}
 
 	Component {

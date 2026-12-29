@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Networking
 import qs.config
 import qs.services
@@ -89,11 +90,10 @@ WidgetShell {
 	hints: {
 		if (!Wifi.enabled) return canToggleRadio ? [{ key: "t", label: "enable" }] : [];
 		if (pskNetwork) return [{ key: "↵", label: "connect" }];
-		return [
-			{ key: "↵", label: "connect" },
-			{ key: "x", label: "forget" },
-			{ key: "t", label: "toggle" }
-		];
+		const list = [{ key: "↵", label: "connect" }];
+		if (Wifi.connectedNetwork) list.push({ key: "d", label: "disconnect" });
+		list.push({ key: "x", label: "forget" }, { key: "t", label: "toggle" });
+		return list;
 	}
 
 	Component.onCompleted: {
@@ -265,7 +265,9 @@ WidgetShell {
 		Layout.fillWidth: true
 		visible: Wifi.enabled
 		maxVisible: 6
-		model: root.availableNetworks
+		model: ScriptModel {
+			values: root.availableNetworks
+		}
 		emptyText: Wifi.isScanning ? "Scanning..." : "No networks found"
 		onActivated: function(index) {
 			root.activateNetwork(root.availableNetworks[index]);

@@ -16,6 +16,7 @@ FocusScope {
 	property color statusColor: Colors.textMuted
 	property bool statusClickable: false
 	property var hints: []
+	property string escLabel: "close"
 	property real bodyPadding: Config.layout.padding
 	default property alias content: body.data
 	property alias headerContent: customHeader.data
@@ -175,25 +176,27 @@ FocusScope {
 			RowLayout {
 				Layout.fillWidth: true
 				Layout.margins: Config.layout.padding
-				spacing: Config.layout.padding
+				spacing: Config.layout.spacing
 
-				Repeater {
-					model: root.hints
+				Flow {
+					Layout.fillWidth: true
+					spacing: Config.layout.spacing
 
-					delegate: HintItem {
-						required property var modelData
-						key: modelData.key
-						label: modelData.label
+					Repeater {
+						model: root.hints
+
+						delegate: HintItem {
+							required property var modelData
+							key: modelData.key
+							label: modelData.label
+						}
 					}
 				}
 
-				Item {
-					Layout.fillWidth: true	
-				}
-
 				HintItem {
+					Layout.alignment: Qt.AlignTop
 					key: "Esc"
-					label: "close"
+					label: root.escLabel
 				}
 			}
 		}

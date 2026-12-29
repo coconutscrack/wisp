@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
+import Quickshell.Services.UPower
 import qs.config
 import qs.services
 import qs.components.ui
@@ -16,7 +17,7 @@ WidgetShell {
 			label: "BAT",
 			valueText: Battery.chargePercentage + "%",
 			ratio: Battery.chargePercentage / 100,
-			fillColor: Battery.chargePercentage <= 20 ? Colors.critical : Colors.success
+			fillColor: Battery.chargePercentage <= 20 ? Colors.critical : Colors.text
 		}] : []),
 		{
 			label: "CPU",
@@ -34,7 +35,7 @@ WidgetShell {
 			label: "TMP",
 			valueText: SystemStats.tempC + "\u00b0",
 			ratio: Math.min(1, SystemStats.tempC / 100),
-			fillColor: SystemStats.tempC >= 80 ? Colors.critical : Colors.accent
+			fillColor: SystemStats.tempC >= 80 ? Colors.critical : Colors.text
 		}
 	]
 	readonly property var entries: [
@@ -44,8 +45,7 @@ WidgetShell {
 			icon: Wifi.enabled ? Icons.wifi: Icons.wifiOff,
 			status: Wifi.connectedNetwork?.name ?? (Wifi.enabled ? "On" : "Off"),
 			active: Wifi.connectedNetwork !== null,
-			widget: ShellState.Widget.Wifi,
-			quickAction: () => Wifi.toggle()
+			widget: ShellState.Widget.Wifi
 		},
 		{
 			key: "b",
@@ -53,17 +53,17 @@ WidgetShell {
 			icon: BluetoothService.enabled ? Icons.bluetooth : Icons.bluetoothOff,
 			status: BluetoothService.connectedDevices[0]?.name ?? (BluetoothService.enabled ? "On" : "Off"),
 			active: BluetoothService.connectedDevices.length > 0,
-			widget: ShellState.Widget.Bluetooth,
-			quickAction: () => BluetoothService.toggle()
+			widget: ShellState.Widget.Bluetooth
 		},
 		...(Battery.isLaptopBattery ? [{
 			key: "e",
 			label: "Battery",
 			icon: Icons.battery,
-			status: Battery.chargePercentage + "%",
-			active: Battery.chargePercentage > 20,
-			widget: ShellState.Widget.Battery,
-			quickAction: null
+			status: PowerProfiles.profile === PowerProfile.PowerSaver
+				? "Saver"
+				: (PowerProfiles.profile === PowerProfile.Performance ? "Perf" : "Balanced"),
+			active: false,
+			widget: ShellState.Widget.Battery
 		}] : []),
 		{
 			key: "p",
@@ -71,8 +71,7 @@ WidgetShell {
 			icon: Icons.power,
 			status: "",
 			active: false,
-			widget: ShellState.Widget.Power,
-			quickAction: null
+			widget: ShellState.Widget.Power
 		},
 		{
 			key: "t",
@@ -80,8 +79,7 @@ WidgetShell {
 			icon: Icons.palette,
 			status: Theme.current.metadata.name,
 			active: false,
-			widget: ShellState.Widget.Theme,
-			quickAction: () => Theme.toggleMode()
+			widget: ShellState.Widget.Theme
 		},
 		{
 			key: "i",
@@ -89,8 +87,7 @@ WidgetShell {
 			icon: Icons.image,
 			status: "",
 			active: false,
-			widget: ShellState.Widget.Wallpaper,
-			quickAction: null
+			widget: ShellState.Widget.Wallpaper
 		},
 		{
 			key: "d",
@@ -98,8 +95,7 @@ WidgetShell {
 			icon: Icons.todo,
 			status: "",
 			active: false,
-			widget: ShellState.Widget.Todo,
-			quickAction: null
+			widget: ShellState.Widget.Todo
 		},
 		{
 			key: "n",
@@ -107,8 +103,7 @@ WidgetShell {
 			icon: StateStore.dnd ? Icons.bellOff : Icons.bell,
 			status: StateStore.dnd ? "DND" : "On",
 			active: !StateStore.dnd,
-			widget: ShellState.Widget.Alerts,
-			quickAction: () => { StateStore.dnd = !StateStore.dnd }
+			widget: ShellState.Widget.Alerts
 		},
 		{
 			key: "m",
@@ -116,23 +111,20 @@ WidgetShell {
 			icon: Icons.music,
 			status: root.activePlayer ? (root.activePlayer.isPlaying ? "Playing" : "Paused") : "Silent",
 			active: root.activePlayer?.isPlaying ?? false,
-			widget: ShellState.Widget.Media,
-			quickAction: null
+			widget: ShellState.Widget.Media
 		},
 		{
 			key: "s",
 			label: "Stats",
 			icon: Icons.cpu,
-			status: SystemStats.cpuPercent + "% · " + SystemStats.tempC + "\u00b0",
+			status: "",
 			active: false,
-			widget: ShellState.Widget.Stats,
-			quickAction: null
+			widget: ShellState.Widget.Stats
 		}
 	]
 
 	width: Config.menu.menuWidth
 	bodyPadding: Config.layout.paddingSmall
-	hints: [{ key: "⇧key", label: "toggle" }]
 
 	Keys.onPressed: function(event) {
 		if (event.key === Qt.Key_Space) {
@@ -143,6 +135,8 @@ WidgetShell {
 			return;
 		}
 
+		if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return;
+
 		const eventChar = event.text.toLowerCase();
 		if (eventChar.length !== 1) return;
 
@@ -150,14 +144,7 @@ WidgetShell {
 		if (!entry) return;
 
 		event.accepted = true;
-		if (event.modifiers & Qt.ShiftModifier) {
-			if (entry.quickAction) {
-				entry.quickAction();
-				ShellState.close();
-			}
-		} else {
-			ShellState.openWidget(entry.widget);
-		}
+		ShellState.openWidget(entry.widget);
 	}
 
 	headerContent: ColumnLayout {
@@ -181,7 +168,7 @@ WidgetShell {
 			}
 
 			Text {
-				text: Qt.formatDateTime(Time.date, "ddd d MMM") + " · " + (Battery.isLaptopBattery ? Battery.wattage.toFixed(1) + "W" : "AC")
+				text: Qt.formatDateTime(Time.date, "ddd d MMM")
 				color: Colors.textMuted
 				font.family: Fonts.text
 				font.pixelSize: Fonts.textSizeSmall
@@ -281,8 +268,8 @@ WidgetShell {
 				spacing: Config.layout.spacing
 
 				Text {
-					text: Icons.music
-					color: Colors.accent
+					text: root.activePlayer?.isPlaying ? Icons.play : Icons.pause
+					color: root.activePlayer?.isPlaying ? Colors.accent : Colors.textMuted
 					font.family: Fonts.icon
 					font.pixelSize: Fonts.textIconSize
 				}
@@ -290,7 +277,7 @@ WidgetShell {
 				Text {
 					Layout.fillWidth: true
 					elide: Text.ElideRight
-					color: Colors.text
+					color: root.activePlayer?.isPlaying ? Colors.text : Colors.textMuted
 					font.family: Fonts.text
 					font.pixelSize: Fonts.textSizeSmall
 					text: {
@@ -312,7 +299,7 @@ WidgetShell {
 						id: spaceText
 						text: "Space"
 						anchors.centerIn: parent
-						color: Colors.text
+						color: root.activePlayer?.isPlaying ? Colors.text : Colors.textMuted
 						font.family: Fonts.text
 						font.pixelSize: Fonts.textSizeSmall
 					}
@@ -342,17 +329,7 @@ WidgetShell {
 					anchors.fill: parent
 					hoverEnabled: true
 					cursorShape: Qt.PointingHandCursor
-					acceptedButtons: Qt.LeftButton | Qt.RightButton
-					onClicked: function(mouse) {
-						if (mouse.button === Qt.RightButton) {
-							if (row.modelData.quickAction) {
-								row.modelData.quickAction();
-								ShellState.close();
-							}
-						} else {
-							ShellState.openWidget(row.modelData.widget);
-						}
-					}
+					onClicked: ShellState.openWidget(row.modelData.widget)
 				}
 
 				RowLayout {

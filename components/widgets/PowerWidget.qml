@@ -67,11 +67,11 @@ WidgetShell {
 	hints: {
 		if (armedIndex !== -1) {
 			const a = actions[armedIndex];
-			return [{ key: a.key + " / ↵", label: "confirm " + a.label.toLowerCase() }];
+			return [{ key: a.key + " /", icon: Icons.enter, label: "confirm " + a.label.toLowerCase() }];
 		}
 		return [
-			{ key: "↑↓", label: "nav" },
-			{ key: "key / ↵", label: "select" }
+			{ icon: Icons.arrowUpDown, label: "nav" },
+			{ key: "key /", icon: Icons.enter, label: "select" }
 		];
 	}
 
@@ -217,17 +217,36 @@ WidgetShell {
 						visible: actItem.isArmed
 						color: Colors.critical
 						radius: Config.layout.radiusSmall
-						implicitWidth: confText.implicitWidth + Config.layout.padding
-						implicitHeight: confText.implicitHeight + Config.layout.spacingSmall
+						implicitWidth: confRow.implicitWidth + Config.layout.padding
+						implicitHeight: confRow.implicitHeight + Config.layout.spacingSmall
 
-						Text {
-							id: confText
+						RowLayout {
+							id: confRow
 							anchors.centerIn: parent
-							text: actItem.modelData.key + " / ↵ confirm"
-							color: Colors.background
-							font.family: Fonts.text
-							font.pixelSize: Fonts.textSizeSmall
-							font.weight: Font.DemiBold
+							spacing: Config.layout.spacingSmall
+
+							Text {
+								text: actItem.modelData.key + " /"
+								color: Colors.background
+								font.family: Fonts.text
+								font.pixelSize: Fonts.textSizeSmall
+								font.weight: Font.DemiBold
+							}
+
+							Text {
+								text: Icons.enter
+								color: Colors.background
+								font.family: Fonts.icon
+								font.pixelSize: Fonts.textSize
+							}
+
+							Text {
+								text: "confirm"
+								color: Colors.background
+								font.family: Fonts.text
+								font.pixelSize: Fonts.textSizeSmall
+								font.weight: Font.DemiBold
+							}
 						}
 					}
 				}

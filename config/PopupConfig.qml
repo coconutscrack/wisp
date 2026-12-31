@@ -6,5 +6,4 @@ QtObject {
   property real sliderWidth: 240
   property real pillHeight: 42
   property real trackHeight: 8
-
 }

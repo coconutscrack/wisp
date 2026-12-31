@@ -89,8 +89,8 @@ WidgetShell {
 
 	hints: {
 		if (!Wifi.enabled) return canToggleRadio ? [{ key: "t", label: "enable" }] : [];
-		if (pskNetwork) return [{ key: "↵", label: "connect" }];
-		const list = [{ key: "↵", label: "connect" }];
+		if (pskNetwork) return [{ icon: Icons.enter, label: "connect" }];
+		const list = [{ icon: Icons.enter, label: "connect" }];
 		if (Wifi.connectedNetwork) list.push({ key: "d", label: "disconnect" });
 		list.push({ key: "x", label: "forget" }, { key: "t", label: "toggle" });
 		return list;

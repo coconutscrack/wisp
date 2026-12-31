@@ -96,7 +96,7 @@ WidgetShell {
 		return Icons.batteryFull;
 	}
 	bodyPadding: Config.layout.padding
-	hints: [{ key: "h/l", label: "cycle profile" }]
+	hints: [{ key: "h / l", label: "cycle profile" }]
 
 	Component.onCompleted: Qt.callLater(() => focusContent())
 

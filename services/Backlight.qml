@@ -9,7 +9,7 @@ import qs.config
 Singleton {
   signal brightnessKeyPressed()
   readonly property real brightness: brightnessFile.brightness / maxBrightnessFile.brightness || 0
-  readonly property string icon: ["\ue299", "\ue2b1", "\ue178"][Math.min(2, Math.floor(brightness * 3))] // lucide: sun-dim / sun-medium / sun
+  readonly property string icon: [Icons.sunDim, Icons.sunMedium, Icons.sun][Math.min(2, Math.floor(brightness * 3))]
 
   function setBrightness(newBrightness) {
     brightnessCommand.newBrightness = newBrightness

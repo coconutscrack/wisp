@@ -96,7 +96,7 @@ WidgetShell {
 				: dev.connected ? "disconnect"
 				: dev.paired ? "connect"
 				: "pair";
-			list.push({ key: "↵", label: action });
+			list.push({ icon: Icons.enter, label: action });
 			if (dev.paired) list.push({ key: "x", label: "forget" });
 		}
 		if (canToggleAdapter) list.push({ key: "t", label: "toggle" });

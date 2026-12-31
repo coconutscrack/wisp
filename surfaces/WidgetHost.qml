@@ -49,6 +49,8 @@ FocusScope {
 				case ShellState.Widget.Bluetooth: return bluetoothComponent;
 				case ShellState.Widget.Battery:   return batteryComponent;
 				case ShellState.Widget.Power:     return powerComponent;
+				case ShellState.Widget.Theme:     return themeComponent;
+				case ShellState.Widget.Alerts:    return alertsComponent;
 				case ShellState.Widget.Stats:     return statsComponent;
 				default:                          return placeholderComponent;
 			}
@@ -74,6 +76,16 @@ FocusScope {
 	Component {
 		id: powerComponent
 		PowerWidget {}
+	}
+
+	Component {
+		id: themeComponent
+		ThemeWidget {}
+	}
+
+	Component {
+		id: alertsComponent
+		AlertsWidget {}
 	}
 
 	Component {

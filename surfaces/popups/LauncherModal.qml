@@ -82,7 +82,7 @@ PanelWindow {
 		anchors.top: parent.top
 		anchors.topMargin: Math.round(parent.height * 0.22)
 		width: Config.menu.centeredWidth
-		hints: [{ key: "↑↓", label: "nav" }, { key: "↵", label: "open" }]
+		hints: [{ icon: Icons.arrowUpDown, label: "nav" }, { icon: Icons.enter, label: "open" }]
 
 		headerContent: RowLayout {
 			Layout.fillWidth: true

@@ -53,4 +53,13 @@ Singleton {
   readonly property string pause:       "\ue12e"
   readonly property string skipForward: "\ue160"
   readonly property string skipBack:    "\ue15f"
+  readonly property string backspace:      "\ue0ae"
+  readonly property string shift:          "\ue1e4"
+  readonly property string enter:          "\ue0a1"
+  readonly property string arrowUp:        "\ue04a"
+  readonly property string arrowDown:      "\ue042"
+  readonly property string arrowLeft:      "\ue048"
+  readonly property string arrowRight:     "\ue049"
+  readonly property string arrowUpDown:    "\ue37d"
+  readonly property string arrowLeftRight: "\ue24a"
 }

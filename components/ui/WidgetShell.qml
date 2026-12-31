@@ -23,9 +23,10 @@ FocusScope {
 
 	signal statusClicked()
 
-	component HintItem: Row {		
+	component HintItem: Row {
 		id: hintItem
-		required property string key
+		property string key: ""
+		property string icon: ""
 		required property string label
 
 		spacing: Config.layout.spacingSmall
@@ -37,17 +38,29 @@ FocusScope {
 			border.width: Config.layout.borderWidth
 			border.color: Colors.border
 			radius: Config.layout.radiusSmall
-			implicitHeight: keycapText.implicitHeight + Config.layout.paddingSmall
-			implicitWidth: keycapText.implicitWidth + Config.layout.padding
-			
-			Text {
-				id: keycapText
+			implicitHeight: keyRow.implicitHeight + Config.layout.paddingSmall
+			implicitWidth: keyRow.implicitWidth + Config.layout.padding
 
-				text: hintItem.key
+			RowLayout {
+				id: keyRow
 				anchors.centerIn: parent
-				color: Colors.text
-				font.family: Fonts.text
-				font.pixelSize: Fonts.textSizeSmall
+				spacing: Config.layout.spacingSmall
+
+				Text {
+					visible: hintItem.key.length > 0
+					text: hintItem.key
+					color: Colors.text
+					font.family: Fonts.text
+					font.pixelSize: Fonts.textSizeSmall
+				}
+
+				Text {
+					visible: hintItem.icon.length > 0
+					text: hintItem.icon
+					color: Colors.text
+					font.family: Fonts.icon
+					font.pixelSize: Fonts.textSize
+				}
 			}
 		}
 		Text {
@@ -187,7 +200,8 @@ FocusScope {
 
 						delegate: HintItem {
 							required property var modelData
-							key: modelData.key
+							key: modelData.key ?? ""
+							icon: modelData.icon ?? ""
 							label: modelData.label
 						}
 					}

@@ -23,6 +23,7 @@ Scope {
   }
 
   LauncherModal { screen: root.focusedScreen }
+  NotificationPopups { screen: root.focusedScreen }
 
   Variants {
     model: Quickshell.screens

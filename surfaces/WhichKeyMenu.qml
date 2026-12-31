@@ -101,7 +101,7 @@ WidgetShell {
 			key: "n",
 			label: "Alerts",
 			icon: StateStore.dnd ? Icons.bellOff : Icons.bell,
-			status: StateStore.dnd ? "DND" : "On",
+			status: StateStore.dnd ? "DND" : (Notifications.count > 0 ? String(Notifications.count) : "On"),
 			active: !StateStore.dnd,
 			widget: ShellState.Widget.Alerts
 		},

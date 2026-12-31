@@ -16,7 +16,7 @@ Singleton {
   SystemClock {
     id: clock
     precision: SystemClock.Seconds
-    enabled: ShellState.menuOpen
+    enabled: ShellState.overlayOpen
   }
 
   property real bootMoment

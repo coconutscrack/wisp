@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import Quickshell.Services.Pipewire
+import qs.config
 
 Singleton {
   signal volumeKeyPressed()
@@ -46,9 +47,9 @@ Singleton {
   }
 
   readonly property string icon: {
-    if (muted) return "\ue1ac" // lucide: volume-x
-    if (volume === 0) return "\ue1a9" // lucide: volume
-    return volume < 0.5 ? "\ue1aa" : "\ue1ab" // lucide: volume-1 / volume-2
+    if (muted) return Icons.volumeMute
+    if (volume === 0) return Icons.volumeOff
+    return volume < 0.5 ? Icons.volumeLow : Icons.volumeHigh
   }
 
   function toggleMuted() {

@@ -268,8 +268,8 @@ WidgetShell {
 				spacing: Config.layout.spacing
 
 				Text {
-					text: root.activePlayer?.isPlaying ? Icons.play : Icons.pause
-					color: root.activePlayer?.isPlaying ? Colors.accent : Colors.textMuted
+					text: root.activePlayer?.isPlaying ? Icons.pause : Icons.play
+					color: root.activePlayer?.isPlaying ? Colors.text : Colors.textMuted
 					font.family: Fonts.icon
 					font.pixelSize: Fonts.textIconSize
 				}

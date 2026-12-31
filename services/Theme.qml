@@ -29,7 +29,7 @@ Singleton {
 		Quickshell.execDetached(["hyprctl", "eval", `hl.config({general = {col = {active_border = "${p.borderFocused}", inactive_border = "${p.border}"}}})`])
 
 		// Set GNOME color scheme
-		Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", isDark ? "prefer-dark" : "prefer-light"])
+		Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", Theme.current.metadata.mode === "dark" ? "prefer-dark" : "prefer-light"])
 
 		// Set hyprlock colors
 		hyprlockTheme.setText([
